@@ -62,8 +62,8 @@ export function createTsgoHost(tsConfigFilePath: string): AnalysisHost {
   }
 
   // The API is published as ES modules: this relies on `require(esm)` (Node.js 20.19+ / 22.12+, Bun)
-  const { API, TypeFlags } = require('typescript/unstable/sync')
-  const { SyntaxKind } = require('typescript/unstable/ast')
+  const { API, TypeFlags } = require('typescript/sync')
+  const { SyntaxKind } = require('typescript/ast')
 
   assertTsgoIsExecutable()
 
@@ -74,8 +74,8 @@ export function createTsgoHost(tsConfigFilePath: string): AnalysisHost {
   process.prependListener('exit', onExit)
 
   try {
-    const snapshot = api.updateSnapshot({ openProjects: [tsConfigFilePath] })
-    const project = snapshot.getProject(tsConfigFilePath)
+    const snapshot = api.createSnapshot({ openProjects: [tsConfigFilePath] })
+    const project = snapshot.getConfiguredProject(tsConfigFilePath)
 
     if (!project) {
       throw new Error(`tsgo did not load the project for ${tsConfigFilePath}`)
@@ -88,7 +88,7 @@ export function createTsgoHost(tsConfigFilePath: string): AnalysisHost {
     return {
       name: 'tsgo',
       SyntaxKind: SyntaxKind as SyntaxKinds,
-      getProjectFilePaths: () => orderProjectFiles(project.rootFiles, program.getSourceFileNames()),
+      getProjectFilePaths: () => orderProjectFiles([...program.getRootFileNames()], program.getSourceFileNames()),
       getSourceFile: (absolutePath) => program.getSourceFile(absolutePath),
       getTypeAtLocation: (node: TsNode) => checker.getTypeAtLocation(node),
       getReturnTypeOfDeclaration(node: TsNode) {

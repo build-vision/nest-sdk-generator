@@ -4,7 +4,7 @@ const Module = require('module')
 const resolveFilename = Module._resolveFilename
 
 Module._resolveFilename = function (request, ...args) {
-  if (request === 'typescript/unstable/sync') {
+  if (request === 'typescript/sync') {
     throw new Error('Simulated failure: unable to resolve @typescript/typescript-test-platform')
   }
   return resolveFilename.call(this, request, ...args)
