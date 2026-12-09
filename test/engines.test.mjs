@@ -44,7 +44,7 @@ describe('engines', { concurrency: true }, () => {
     const result = generate('default', { verbose: true })
     assert.equal(result.status, 0, result.stderr)
     assert.match(result.stderr, /Analysis engine: tsgo/)
-    assert.match(result.stderr, /Using TypeScript 7\.\d+\.\d+ \(native\)/)
+    assert.match(result.stderr, /Using TypeScript 7\.\d+\.\d+\S* \(native\)/)
   })
 
   test('the configuration file selects the engine', () => {
